@@ -1,0 +1,18 @@
+# Human-readable rule sketches (illustrative, not vendor-specific)
+# These align to dataset features and can be ported into SIEM/SOAR formats.
+
+[RULE] Suspicious MQTT Rate
+IF service == "mqtt" AND mqtt_message_rate > 40 AND pkts_per_second > 50
+THEN tag:possible_ddos severity:medium
+
+[RULE] TLS Downgrade Attempt
+IF service IN {"https"} AND ssl_version IN {"TLSv10","TLSv11"} AND ssl_validation_status != "ok"
+THEN tag:protocol_downgrade severity:high
+
+[RULE] DNS Tunneling Suspicion
+IF service == "dns" AND dns_qtype == "TXT" AND dns_query_length > 40
+THEN tag:data_exfiltration severity:medium
+
+[RULE] Scanning-like Behavior
+IF conn_state IN {"S0","REJ"} AND resp_pkts == 0 AND pkts_per_second > 30
+THEN tag:reconnaissance severity:low
